@@ -1,0 +1,119 @@
+
+import plotly.graph_objects as go
+import numpy as np
+import webbrowser
+import os
+
+# Create 3D figure
+fig = go.Figure()
+
+# Drone body
+fig.add_trace(go.Mesh3d(
+    x=[-0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5],
+    y=[-0.3, -0.3, 0.3, 0.3, -0.3, -0.3, 0.3, 0.3],
+    z=[-0.15, -0.15, -0.15, -0.15,
+       0.15, 0.15, 0.15, 0.15],
+    i=[0, 0, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3],
+    j=[1, 2, 5, 6, 1, 5, 2, 6, 3, 7, 0, 4],
+    k=[2, 3, 6, 7, 5, 4, 6, 5, 7, 6, 4, 7],
+    color="royalblue",
+    opacity=1,
+    name="Drone Body"
+))
+
+# Four drone arms
+motor_positions = [
+    (-1.5, -1.5),
+    (1.5, -1.5),
+    (-1.5, 1.5),
+    (1.5, 1.5)
+]
+
+for x, y in motor_positions:
+    fig.add_trace(go.Scatter3d(
+        x=[0, x],
+        y=[0, y],
+        z=[0, 0],
+        mode="lines",
+        line=dict(color="gray", width=10),
+        name="Drone Arm",
+        showlegend=False
+    ))
+
+# Four motors and propellers
+for x, y in motor_positions:
+
+    # Motor
+    fig.add_trace(go.Scatter3d(
+        x=[x],
+        y=[y],
+        z=[0.15],
+        mode="markers",
+        marker=dict(size=9, color="black"),
+        showlegend=False
+    ))
+
+    # Propeller circle
+    angle = np.linspace(0, 2 * np.pi, 60)
+
+    radius = 0.65
+
+    prop_x = x + radius * np.cos(angle)
+    prop_y = y + radius * np.sin(angle)
+    prop_z = np.full_like(angle, 0.2)
+
+    fig.add_trace(go.Scatter3d(
+        x=prop_x,
+        y=prop_y,
+        z=prop_z,
+        mode="lines",
+        line=dict(color="orange", width=7),
+        showlegend=False
+    ))
+
+# Ground reference grid
+for value in range(-4, 5):
+    fig.add_trace(go.Scatter3d(
+        x=[-4, 4],
+        y=[value, value],
+        z=[-1, -1],
+        mode="lines",
+        line=dict(color="lightgray", width=1),
+        showlegend=False
+    ))
+
+    fig.add_trace(go.Scatter3d(
+        x=[value, value],
+        y=[-4, 4],
+        z=[-1, -1],
+        mode="lines",
+        line=dict(color="lightgray", width=1),
+        showlegend=False
+    ))
+
+# Dashboard appearance
+fig.update_layout(
+    title="RUFT Digital Twin - 3D Virtual Drone",
+    scene=dict(
+        xaxis_title="X Position",
+        yaxis_title="Y Position",
+        zaxis_title="Altitude",
+        aspectmode="cube",
+        camera=dict(
+            eye=dict(x=1.6, y=1.6, z=1.2)
+        )
+    ),
+    width=1000,
+    height=700
+)
+
+# Save 3D model as HTML
+file_path = os.path.abspath("virtual_drone_model.html")
+
+fig.write_html(file_path)
+
+print("3D VIRTUAL DRONE CREATED SUCCESSFULLY!")
+print("Saved at:", file_path)
+
+# Open model in browser
+webbrowser.open("file://" + file_path)
